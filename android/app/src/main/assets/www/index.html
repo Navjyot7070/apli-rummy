@@ -1430,7 +1430,8 @@ function botTurn(){
 
 // WhatsApp Invite & Copy
 function buildInvitePayload(){
- const isLocal=location.protocol==="file:"||location.hostname==="localhost"||location.hostname==="127.0.0.1";
+ const isApk=/ApliRummyAPK/i.test(navigator.userAgent);
+ const isLocal=isApk||location.protocol==="file:"||location.hostname==="localhost"||location.hostname==="127.0.0.1"||location.hostname==="aplirummy.appassets.local";
  const baseUrl=isLocal?(PUBLIC_WEB_URL+"/index.html"):location.href.split("?")[0].split("#")[0];
  const joinUrl=`${baseUrl}?room=${encodeURIComponent(room)}`;
  const hostLabel=meName||"मित्र";

@@ -4,7 +4,8 @@
   const help = document.querySelector('#installHelp');
   const displayMode = matchMedia('(display-mode: standalone)');
   let installPrompt = null;
-  const installed = () => displayMode.matches || navigator.standalone === true || location.protocol === 'file:';
+  const isApk = () => /ApliRummyAPK/i.test(navigator.userAgent) || location.protocol === 'file:';
+  const installed = () => displayMode.matches || navigator.standalone === true || isApk();
   const updateDisplay = () => area.classList.toggle('hide', installed());
   updateDisplay();
   displayMode.addEventListener('change', updateDisplay);
@@ -41,7 +42,7 @@
   updateNetwork();
   window.addEventListener('online', updateNetwork);
   window.addEventListener('offline', updateNetwork);
-  if ('serviceWorker' in navigator && window.isSecureContext) {
+  if (!isApk() && 'serviceWorker' in navigator && window.isSecureContext) {
     navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(error => {
       console.warn('App offline setup unavailable:', error);
     });
