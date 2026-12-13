@@ -1,0 +1,1496 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#071b12">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script src="./pwa.js" defer></script>
+<title>आपली रमी • 151 Pool</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{
+  --bg:#06130d;--felt:#0c6a3d;--felt2:#084d2e;--gold:#f4c84a;--ink:#101317;
+  --red:#df2e38;--panel:rgba(4,14,10,.90);--muted:#9fb2aa;--line:rgba(255,255,255,.12);
+  --cardW:clamp(48px,12.2vw,72px);--cardH:calc(var(--cardW)*1.42);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#04100b;color:#fff;font-family:Inter,system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button,input{font:inherit}input{user-select:text;-webkit-user-select:text}button{cursor:pointer}.hide{display:none!important}
+.app{width:100%;max-width:100vw;min-width:0;overflow-x:hidden;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:
+linear-gradient(rgba(2,10,7,.42),rgba(2,10,7,.68)),url('./logo.png') center center/cover no-repeat;background-color:#04160d}
+.topbar{min-width:0;min-height:54px;padding:7px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;
+background:rgba(2,10,7,.90);border-bottom:1px solid var(--line);backdrop-filter:blur(12px);z-index:20}
+.life{display:flex;gap:5px;align-items:center;min-width:0;flex-wrap:wrap}.lifeTag{font-size:11px;padding:5px 7px;border-radius:10px;background:#431419;color:#ff8d94;border:1px solid #8d2830;white-space:nowrap}
+.lifeTag.ok{background:#0c3d2b;color:#66f2b0;border-color:#19895e}
+.timer{font-weight:900;color:var(--gold);border:1px solid #7c6522;background:#0c120d;padding:5px 11px;border-radius:999px;font-size:13px;transition:border-color .2s,color .2s}
+.timer.urgent{border-color:#ef4444;color:#ff8b8b;animation:pulseRed 1s infinite}
+.topRight{justify-self:end;display:flex;align-items:center;gap:5px}
+.round{color:#8ff0c0;font-size:12px;font-weight:900;border:1px solid #258a62;padding:5px 9px;border-radius:999px;white-space:nowrap}
+.iconBtn{width:30px;height:30px;border-radius:999px;border:1px solid #2a6e53;background:#09261b;color:#d6f5e5;display:grid;place-items:center;font-size:13px;font-weight:900;padding:0;flex:0 0 auto}
+.iconBtn:hover{background:#0e3828}
+.arena{min-width:0;min-height:0;overflow:hidden;position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:7px 8px 5px;gap:6px}
+.opponents{display:flex;justify-content:center;gap:6px;min-height:42px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.opponents::-webkit-scrollbar{display:none}
+.opp{min-width:96px;max-width:154px;background:rgba(3,14,10,.82);border:1px solid #24664d;border-radius:14px;padding:5px 8px;display:flex;gap:7px;align-items:center;transition:border-color .2s,opacity .2s}
+.opp.dropped,.opp.out{opacity:.55;border-color:#5a282e}
+.avatar{width:28px;height:28px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;background:#087b50;font-weight:900;font-size:12px;position:relative}
+.opp.turn{border-color:var(--gold);box-shadow:0 0 0 2px #f4c84a36}
+.oppName{font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oppScore{font-size:10px;color:var(--gold);font-weight:900}
+.oppMeta{font-size:9px;color:#9cc9b5;white-space:nowrap}
+.tableWrap{min-width:0;min-height:0;display:grid;place-items:center;overflow:hidden}
+.table{width:min(94vw,660px);height:min(31vh,225px);min-height:142px;border:6px solid #c89939;border-radius:46%/24%;
+background:radial-gradient(ellipse,#0f7546 0,#07522f 66%,#053d25 100%);
+box-shadow:inset 0 0 0 3px #ead38655,inset 0 0 60px #001c11aa,0 10px 0 #422e13,0 22px 34px #0008;
+display:flex;align-items:center;justify-content:center;gap:clamp(14px,5vw,38px);position:relative}
+.table:after{content:'151 POOL · FRIENDS TABLE';position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:10px;font-weight:950;letter-spacing:2px;color:#e5ce7780;pointer-events:none}
+.pile{width:64px;height:91px;border-radius:9px;position:relative;display:grid;place-items:center;user-select:none;cursor:pointer;transition:box-shadow .16s,transform .16s}
+.pile:active{transform:translateY(-4px)}
+.pile.canDraw{box-shadow:0 0 0 3px rgba(244,200,74,.85),0 0 18px rgba(244,200,74,.45)}
+.deck{background:linear-gradient(135deg,#315be4,#17206d);border:3px solid #d6e2ff;box-shadow:5px 4px 0 #1a275f,9px 7px 0 #0f173e}
+.deck:after{content:"बंद डेक";font-size:11px;font-weight:900}.deck small{position:absolute;bottom:6px;font-size:10px;color:#cbd7ff;background:#0e1748b8;padding:1px 5px;border-radius:4px}
+.openCard{background:#fff;border:3px solid var(--gold);color:#111;box-shadow:0 7px 16px #0006;overflow:hidden}
+.openCard.emptyPile{background:rgba(4,24,16,.55);border:2px dashed #9cc89e80;color:#9cc89e;font-size:10px;font-weight:800}
+.openCard.redSuit{color:#d5232d}
+.openCard.dropGlow{transform:translateY(-6px) scale(1.08)}
+.openCard .jokerText{bottom:3px;right:4px;font-size:7px}
+.jokerBadge{position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:900;color:#ffe47a;background:#062016dd;border:1px solid #b99831;border-radius:999px;padding:3px 10px;white-space:nowrap;display:flex;align-items:center;gap:4px}
+.jokerBadge .redChip{color:#ff7e86}
+.status{justify-self:center;max-width:95%;padding:6px 14px;border-radius:999px;background:#06130deb;border:1px solid #8b6d23;color:#ffe08a;font-size:11px;font-weight:800;text-align:center}
+.bottom{min-width:0;width:100%;position:relative;background:linear-gradient(180deg,rgba(2,10,7,.93),#020806);border-top:1px solid #1d5d44;padding:6px 7px max(7px,env(safe-area-inset-bottom));z-index:10;box-shadow:0 -9px 28px #00170e80}
+.toolbar{min-width:0;max-width:980px;margin:auto;display:flex;align-items:center;gap:6px}
+.score{margin-right:auto;min-width:88px;cursor:pointer;padding:3px 7px;border-radius:10px;transition:background .15s}
+.score:hover{background:rgba(255,255,255,.07)}
+.score b{color:var(--gold);font-size:16px}.score small{display:block;color:#ff9b9f;font-size:10px}
+.btn{border:1px solid #ffffff25;border-radius:11px;padding:8px 10px;color:#fff;font-size:11px;font-weight:900;box-shadow:inset 0 1px 2px #ffffff35,0 4px 0 #0005;transition:transform .1s,opacity .15s}
+.btn:active{transform:translateY(2px);box-shadow:inset 0 1px 2px #ffffff35}
+.blue{background:#2563eb}.violet{background:#5b45df}.red{background:#b91c2b}.green{background:#078653}.gold{background:#e5b632;color:#151006}.ghost{background:#122d22;color:#d6eee2;border-color:#2a604b}
+.btn:disabled{opacity:.32;cursor:not-allowed}
+.btn.readyGlow{box-shadow:0 0 0 2px #fff,0 0 18px #f4c84a;animation:pulseGold 1.2s infinite}
+.handViewport{min-width:0;width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#b99831 #06130d;padding:26px 2px 5px}
+.hand{width:max(100%,var(--handWidth,100%));display:flex;align-items:flex-end;justify-content:center;gap:var(--groupGap,8px);padding:0 4px}
+.group{display:flex;align-items:flex-end;position:relative;padding-top:15px;min-height:calc(var(--cardH) + 18px);border-bottom:3px solid #ffffff18;border-radius:0 0 8px 8px;min-width:0;flex-shrink:0}
+.group.good{border-color:#20d58b}.group.bad{border-color:#d94a53}
+.glabel{position:absolute;top:-11px;left:3px;font-size:9px;font-weight:900;padding:2px 6px;border-radius:999px;background:#092117;color:#83efba;z-index:40;white-space:nowrap;border:1px solid #1c7c54;cursor:pointer}
+.group.bad .glabel{background:#321014;color:#ff949a;border-color:#7d2932}
+.hand.hasSelection .glabel{box-shadow:0 0 0 1px rgba(244,200,74,.6)}
+.newGroupZone{display:none;align-items:center;justify-content:center;min-width:48px;height:var(--cardH);border:2px dashed #f4c84a99;border-radius:9px;color:#f4c84a;font-size:10px;font-weight:900;padding:4px;text-align:center;background:#f4c84a12;flex-shrink:0}
+.newGroupZone.active{display:flex}.newGroupZone.dragTarget{background:#f4c84a33;border-color:#fff}
+.card{width:var(--cardW);height:var(--cardH);background:linear-gradient(125deg,#fff 80%,#edf0eb);border:1px solid #d4d8dc;border-radius:9px;color:#15171a;position:relative;flex:0 0 auto;
+box-shadow:0 3px 8px #0007;touch-action:none;transition:transform .16s cubic-bezier(.2,.9,.3,1),box-shadow .16s;margin-left:calc(var(--step,18px) - var(--cardW));overflow:hidden;user-select:none;will-change:transform}
+.card:first-of-type,.glabel+.card{margin-left:0}
+.card.selected{transform:translateY(-14px);box-shadow:0 10px 18px #0009,0 0 0 3px var(--gold);z-index:50}
+.card.justDrawn{box-shadow:0 4px 12px #0007,0 0 0 2px #44e69f}
+.card.justDrawn.selected{box-shadow:0 10px 18px #0009,0 0 0 3px var(--gold)}
+.card.isJokerCard{background:linear-gradient(135deg,#fffef4 60%,#fdf0bf)}
+.card.redSuit{color:#d5232d}
+.corner{position:absolute;top:5px;left:6px;font-weight:950;font-size:clamp(14px,4vw,21px);line-height:.9}.corner .s{display:block;font-size:.86em;margin-top:4px}
+.bigSuit{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(27px,7vw,43px);font-weight:900}
+.jokerText{position:absolute;bottom:4px;right:4px;font-size:8px;font-weight:950;color:#9d6d00;background:#ffe999;padding:1px 4px;border-radius:4px}
+.newPip{position:absolute;top:4px;right:4px;font-size:7px;font-weight:900;background:#0d8a55;color:#fff;padding:1px 4px;border-radius:4px}
+.dropGlow{box-shadow:0 0 0 4px #f4c84a,0 0 28px #f4c84a!important}
+.dragGhost{position:fixed!important;left:0!important;top:0!important;margin:0!important;z-index:300!important;pointer-events:none!important;opacity:.97;transition:none!important;will-change:transform;box-shadow:0 18px 35px #000a,0 0 0 3px var(--gold)}
+.card.dragSource{opacity:.35}.group.dragTarget{border-color:var(--gold);background:#f4c84a20}.dropHint{text-align:center;color:#cab975;font-size:9px;font-weight:800;pointer-events:none;padding:3px 0 0}
+.card:not(:last-child) .bigSuit{display:none}
+.hand .corner{left:4px;font-size:17px}.hand .bigSuit{font-size:32px}
+.modal{position:fixed;inset:0;background:linear-gradient(rgba(2,10,7,.40),rgba(2,10,7,.72)),url('./logo.png') center center/cover no-repeat;background-color:#020806;z-index:100;display:grid;place-items:center;padding:14px;overflow-y:auto}
+.modal.overlayOnly{background:rgba(2,10,7,.80);backdrop-filter:blur(6px)}
+.panel{width:min(460px,96vw);background:linear-gradient(180deg,#0d2119,#07130e);border:1px solid #315c4b;border-radius:22px;padding:18px;box-shadow:0 25px 80px #000;text-align:center}
+.panel.wide{width:min(580px,96vw);text-align:left}
+.logo{width:68px;height:68px;border-radius:20px;margin:auto;display:grid;place-items:center;font-size:34px;background:#0b5837;border:2px solid var(--gold)}
+.panel h1{margin:8px 0 3px;color:#ffd85f;font-size:24px}.panel p{margin:0 0 12px;color:#9db2aa;font-size:12px}
+.field{width:100%;border:1px solid #315c4b;background:#04100b;color:#fff;padding:11px 12px;border-radius:12px;outline:none;margin:5px 0}
+.field:focus{border-color:var(--gold)}
+.row{display:flex;gap:8px;align-items:center}
+.roomInfo{margin-top:12px;padding:12px;border:1px solid #315c4b;border-radius:16px;background:#05150e}
+.code{font-size:28px;letter-spacing:5px;color:var(--gold);font-weight:950}
+.playersList{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:9px 0}
+.chip{font-size:11px;background:#0b3a29;border:1px solid #1d7956;padding:5px 9px;border-radius:999px;display:inline-flex;align-items:center;gap:4px}
+.chip.botChip{background:#152c40;border-color:#2c5f8a}
+.inviteBanner{background:#123828;border:1px solid #298d62;color:#b8f7d6;font-size:11px;padding:8px 10px;border-radius:11px;margin-bottom:8px;font-weight:700}
+.soloBox{margin-top:12px;padding-top:11px;border-top:1px solid #1e4233}
+.soloTitle{font-size:11px;color:#a7c4b8;margin-bottom:7px;font-weight:800}
+.waBtn{background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;border-color:#5ef09580;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.miniBtn{padding:6px 9px;font-size:10px;border-radius:9px}
+.toast{position:fixed;left:50%;bottom:165px;transform:translateX(-50%);z-index:250;background:#050c09f2;border:1px solid #37634f;color:#fff;padding:9px 14px;border-radius:999px;font-size:12px;font-weight:800;max-width:90%;text-align:center;box-shadow:0 8px 24px #0008}
+.declareZone{display:none}
+.scoreTable{width:100%;border-collapse:collapse;margin:10px 0;font-size:12px}
+.scoreTable th,.scoreTable td{padding:7px 8px;border-bottom:1px solid #1f4636;text-align:left}
+.scoreTable th{color:#9fb2aa;font-size:11px}
+.scoreTable td:last-child,.scoreTable th:last-child{text-align:right}
+.badge{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800}
+.badge.win{background:#0f5132;color:#75f5b3}.badge.out{background:#52181f;color:#ff9ba3}.badge.drop{background:#4d3812;color:#ffd97d}
+.showHand{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;background:#04120c;border:1px solid #224d3b;border-radius:12px;padding:10px 8px;margin:8px 0}
+.miniGroup{display:flex;align-items:center;background:#09261b;border:1px solid #1e6649;border-radius:8px;padding:4px 6px;gap:2px}
+.miniCard{background:#fff;color:#111;border-radius:4px;padding:3px 5px;font-size:11px;font-weight:900;border:1px solid #cbd2d9;line-height:1}
+.miniCard.redSuit{color:#d5232d}.miniCard.isJ{background:#fff4be;border-color:#d4a520}
+.rulesList{margin:8px 0 12px;padding-left:18px;color:#cde0d6;font-size:12px;line-height:1.55}
+.rulesList li{margin-bottom:5px}
+
+@keyframes pulseRed{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.5)}50%{box-shadow:0 0 0 6px rgba(239,68,68,0)}}
+@keyframes pulseGold{0%,100%{box-shadow:0 0 0 0 rgba(244,200,74,.65)}50%{box-shadow:0 0 0 6px rgba(244,200,74,0)}}
+
+@media(max-width:520px){
+ .topbar{padding:6px}.life{gap:4px}.lifeTag{font-size:9px;padding:4px 5px}.table{height:min(28vh,190px);min-height:135px}
+ .toolbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.toolbar .score{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;min-width:0;padding:0 3px}.toolbar .score small{font-size:11px}.toolbar .btn{min-width:0;white-space:normal;line-height:1.2;min-height:36px;padding:5px 2px;font-size:10px}.hand{justify-content:center}
+}
+@media(orientation:landscape) and (max-height:600px){
+ .topbar{min-height:36px;padding:3px max(10px,env(safe-area-inset-right)) 3px max(10px,env(safe-area-inset-left))}
+ .timer{padding:3px 10px}.round{padding:4px 10px}.iconBtn{width:26px;height:26px;font-size:11px}
+ .arena{grid-template-columns:132px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;padding:5px max(14px,env(safe-area-inset-right)) 4px max(10px,env(safe-area-inset-left));gap:5px 12px}
+ .opponents{grid-column:1;grid-row:1;flex-direction:column;justify-content:flex-start;overflow-y:auto;min-height:0;padding:3px;gap:4px}
+ .opp{flex:0 0 auto;width:100%;min-width:0;max-width:none;padding:4px 6px}.opp>div:last-child{min-width:0}.avatar{width:24px;height:24px}
+ .tableWrap{grid-column:2;grid-row:1;padding:2px 8px 12px}
+ .table{height:100%;max-height:190px;min-height:0;width:min(100%,540px);border-width:4px;gap:24px;padding-top:14px}
+ .pile{width:43px;height:61px}.pile .corner{font-size:15px;top:3px;left:4px}.pile .bigSuit{font-size:29px}
+ .jokerBadge{top:3px;font-size:9px;padding:2px 8px}.table:after{bottom:4px;font-size:8px;letter-spacing:1.5px}
+ .deck:after{font-size:9px}.deck small{bottom:3px;font-size:9px}
+ .status{grid-column:1/-1;padding:3px 12px;font-size:10px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .bottom{padding:4px max(10px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+ .toolbar{display:flex;gap:7px}.toolbar .score{display:block;min-width:90px;margin-right:auto}.toolbar .btn{min-height:32px;min-width:64px;padding:5px 10px;font-size:11px}
+ .handViewport{padding-top:20px;padding-bottom:3px}.group{padding-top:6px;min-height:calc(var(--cardH) + 9px)}.glabel{top:-11px;font-size:8px;padding:1px 5px}
+ .card{border-radius:6px}.card.selected{transform:translateY(-10px)}.dropHint{font-size:8px;padding-top:1px}
+ .modal{overflow-y:auto;place-items:safe center;padding:10px}.panel{padding:12px 18px}.logo{width:40px;height:40px;font-size:24px;border-radius:12px}.panel h1{font-size:20px;margin:5px 0 2px}.panel p{margin-bottom:7px}.field{padding:8px 10px}.roomInfo{margin-top:7px;padding:8px}
+}
+@media(orientation:landscape) and (min-width:560px){
+ .app{position:relative;isolation:isolate;background:repeating-linear-gradient(8deg,#734526 0,#86532e 3px,#9b663b 5px,#80502e 8px);grid-template-rows:42px minmax(0,1fr) auto}
+ .app:before{content:"";position:absolute;z-index:-1;inset:-18% -7% 3%;border-radius:0 0 48% 48%;border:9px solid #b27e45;background:repeating-linear-gradient(35deg,#ffffff03 0 1px,transparent 1px 4px),radial-gradient(ellipse at 50% 30%,#15924b,#087334 50%,#03472b 88%);box-shadow:0 7px 0 #462b19,inset 0 -8px 18px #002f22}
+ .topbar{background:transparent;border:0;backdrop-filter:none;padding:5px max(16px,env(safe-area-inset-right)) 3px max(16px,env(safe-area-inset-left))}
+ .lifeTag{background:#033a29b3;border-color:#9ec7a080;border-radius:5px}.timer,.round{background:#03482eb3;border-color:#9ec7a080;padding:4px 12px}
+ .arena{display:grid;grid-template-columns:1fr;grid-template-rows:35px minmax(0,1fr) 18px;gap:2px;padding:0 14px 2px}
+ .opponents{grid-column:1;grid-row:1;flex-direction:row;justify-content:center;overflow-x:auto;overflow-y:hidden;min-height:0;padding:1px 3px;gap:8px}
+ .opp{width:128px;flex:0 0 128px;padding:2px 6px;background:#003721a6;border-radius:6px;border-color:#8abc9280}.avatar{width:25px;height:25px;border:1px solid #cee4c5;background:#368759}.oppName{font-size:10px}.oppScore{font-size:10px}
+ .tableWrap{grid-column:1;grid-row:2;padding:2px 0;overflow:visible}
+ .table{width:auto;height:100%;max-height:180px;min-height:0;padding:17px 0 3px;border:0;border-radius:0;background:none;box-shadow:none;gap:clamp(22px,4vw,65px)}
+ .table:after{display:none}.jokerBadge{top:0;font-size:10px;padding:2px 9px;background:#034b2e;border:1px solid #d1cc81}
+ .pile,.declareZone{width:clamp(43px,9dvh,100px);height:clamp(61px,13dvh,142px);flex-shrink:0;border-radius:5px}
+ .declareZone{display:grid;align-content:center;border:1px solid #4dbe6680;background:linear-gradient(135deg,#229b39,#075024);box-shadow:inset 0 2px 8px #002b1d80,0 2px 2px #95dc5360;color:#fff;font-size:clamp(10px,1.6vw,18px);font-weight:800;line-height:1.4;padding:0;cursor:pointer}.declareZone span{color:#ffb1a5;font-size:.8em}
+ .deck{border:3px solid #eff5e8;background:repeating-conic-gradient(#dae5da 0% 25%,#174553 0% 50%) 0 0/9px 12px;box-shadow:3px 2px 0 #164451,5px 4px 0 #dae4d5,7px 6px 0 #164451}
+ .deck:after{content:""}.deck small{bottom:4px;background:#123d3f;padding:1px 5px;border-radius:4px;color:white}
+ .openCard{border:1px solid #d1d8cc;box-shadow:0 0 0 6px #03472566}.openCard.redSuit{color:#c81020}
+ .pile .corner{font-size:clamp(17px,3.8dvh,29px);left:4px;top:4px}.pile .bigSuit{font-size:clamp(28px,7dvh,65px);padding-top:17px}
+ .status{grid-column:1;grid-row:3;border:0;background:transparent;color:#ecf6dc;padding:0 8px;font-size:10px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .bottom{display:flex;flex-direction:column;padding:0 max(12px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:transparent;border:0;box-shadow:none}
+ .handViewport{order:0;padding:22px 2px 4px;scrollbar-color:#d2b875 #084e30}.hand{gap:var(--groupGap,18px)}
+ .group{padding-top:2px;min-height:calc(var(--cardH) + 3px);border-bottom:2px solid #ffffff1a;border-radius:0}
+ .group.good{border-bottom-color:#34e89e}.group.bad{border-bottom-color:#f0656e}
+ .glabel{top:-18px;left:50%;transform:translateX(-50%);background:#063e28!important;color:#8ff7c4!important;padding:1px 7px;font-size:clamp(9px,1.2vw,12px);white-space:nowrap;border:1px solid #29b478}
+ .group.bad .glabel{background:#471418!important;color:#ffb4b9!important;border-color:#c6424d}
+ .card{border-radius:4px;border:1px solid #a1aaa4;background:linear-gradient(110deg,#fafafa,#e6e9eb);box-shadow:0 2px 3px #00241666}.card.redSuit{color:#c60013}
+ .hand .corner{left:5px;top:4px;font-size:clamp(20px,5dvh,38px)}.hand .corner .s{margin-top:2px;font-size:.85em}
+ .hand .bigSuit{display:grid;inset:auto 0 3px;height:55%;font-size:clamp(38px,10dvh,78px)}.card.selected{transform:translateY(-10px)}
+ .toolbar{order:1;width:100%;max-width:1200px;display:flex;align-items:center;gap:7px;margin:5px auto 0}.toolbar .score{display:block;min-width:82px;margin-right:auto;padding:3px 10px;border-radius:20px;background:#03432bdb}.score b{font-size:16px;color:#fff}.toolbar .score small{font-size:10px;color:#d9edc0}
+ .toolbar .btn{min-width:60px;min-height:30px;padding:5px 13px;border-radius:22px;font-size:11px;color:#06432b;background:linear-gradient(#5dec9a,#1bb96d);border:1px solid #a4edb866;box-shadow:0 2px 0 #003e2a80}
+ .toolbar .violet{background:linear-gradient(#60e6d4,#20bba7)}.toolbar .gold{background:linear-gradient(#ffe49a,#eac54c)}.toolbar .red{background:linear-gradient(#ff8a93,#e24956);color:#fff}
+ .dropHint{display:none}
+}
+@media(orientation:landscape) and (min-width:560px) and (max-height:400px){
+ .app{grid-template-rows:32px minmax(0,1fr) auto}
+ .topbar{min-height:0;padding-top:2px;padding-bottom:2px}.timer,.round{padding:2px 10px}.lifeTag{padding:3px 6px}
+ .arena{grid-template-columns:125px minmax(0,1fr) 125px;grid-template-rows:minmax(0,1fr) 14px;gap:1px 6px;padding:0 12px 1px}
+ .opponents{grid-column:1;grid-row:1/3;flex-direction:column;justify-content:flex-start;overflow-x:hidden;overflow-y:auto;gap:4px;padding:4px 2px}
+ .opp{width:100%;flex:0 0 auto;padding:2px 5px}.avatar{width:21px;height:21px}
+ .tableWrap{grid-column:2;grid-row:1;min-height:0;overflow:hidden;padding:0}
+ .table{box-sizing:border-box;padding:15px 0 3px;max-height:none;gap:20px}
+ .pile,.declareZone{height:min(16dvh,calc(100% - 2px));width:auto;aspect-ratio:43/61;min-height:0}
+ .declareZone{font-size:10px}.pile .corner{font-size:17px;top:2px;left:3px}.pile .bigSuit{font-size:26px;padding-top:13px}.deck small{font-size:8px;bottom:1px}.jokerBadge{font-size:9px;line-height:11px}
+ .status{grid-column:2;grid-row:2;line-height:14px;font-size:9px;max-width:100%;width:100%;min-width:0}
+ .handViewport{padding-top:18px;padding-bottom:2px}.hand .corner{font-size:20px}.hand .bigSuit{font-size:38px}
+ .toolbar{margin-top:2px}.toolbar .btn{min-height:28px;padding:3px 12px}.toolbar .score{padding:1px 8px}.score b{font-size:14px}.toolbar .score small{font-size:9px}.bottom{padding-bottom:max(3px,env(safe-area-inset-bottom))}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="life"><span id="life1" class="lifeTag">1st Life ✕</span><span id="life2" class="lifeTag">2nd Life ✕</span></div>
+    <div id="timerBox" class="timer">⏱ <span id="timer">30</span>s</div>
+    <div class="topRight">
+      <div class="round">राऊंड <span id="round">1</span></div>
+      <button id="soundBtn" class="iconBtn" type="button" onclick="toggleSound()" title="आवाज चालू/बंद">🔊</button>
+      <button class="iconBtn" type="button" onclick="openScoreModal()" title="स्कोअरबोर्ड">🏆</button>
+      <button class="iconBtn" type="button" onclick="openRulesModal()" title="नियम व माहिती">?</button>
+    </div>
+  </header>
+
+  <main class="arena">
+    <div id="opponents" class="opponents"></div>
+    <div class="tableWrap">
+      <div class="table">
+        <div id="jokerBadge" class="jokerBadge">JOKER —</div>
+        <button id="declareZoneBtn" class="declareZone" onclick="declareHand()" aria-label="Declare selected hand"><span>DECLARE</span>Here</button>
+        <div id="deck" class="pile deck" onclick="drawClosed()"><small id="deckCount">0</small></div>
+        <div id="openPile" class="pile openCard" onclick="drawOpen()"></div>
+      </div>
+    </div>
+    <div id="status" class="status">गेम सुरू करण्यासाठी टेबल तयार करा.</div>
+  </main>
+
+  <section class="bottom">
+    <div class="toolbar">
+      <div class="score" onclick="openScoreModal()" title="पूर्ण स्कोअरबोर्ड पहा"><b id="score">0/151</b><small id="handPts">हातात: 0 pts</small></div>
+      <button class="btn blue" onclick="makeGroup()">ग्रुप</button>
+      <button class="btn violet" onclick="autoSort()">सॉर्ट</button>
+      <button id="dropBtn" class="btn red" onclick="askDropRound()">ड्रॉप</button>
+      <button id="discardBtn" class="btn green" onclick="discardSelected()" disabled>पान टाका</button>
+      <button id="declareBtn" class="btn gold" onclick="declareHand()">DECLARE</button>
+    </div>
+    <div id="handViewport" class="handViewport">
+      <div id="hand" class="hand"></div>
+    </div>
+    <div class="dropHint">पान धरून उघड्या पत्त्यावर सोडा • नवीन ग्रुपसाठी उजवीकडे सोडा • टॅप करून निवडा</div>
+  </section>
+</div>
+
+<!-- Lobby Modal -->
+<div id="lobby" class="modal">
+  <div class="panel">
+    <div class="logo">🃏</div>
+    <h1>आपली रमी</h1>
+    <p>151 Pool • Private Friends Table • No real money</p>
+    <div id="installArea" style="margin-bottom:10px">
+      <div class="row" style="justify-content:center;flex-wrap:wrap">
+        <button id="installApp" class="btn green" type="button">फोनवर App Install करा</button>
+        <a id="apkDownload" class="btn gold" style="text-decoration:none;display:inline-flex;align-items:center" href="./apli-rummy.apk" download="Apli-Rummy.apk">📲 Android APK</a>
+      </div>
+      <div id="installHelp" role="status" style="font-size:11px;color:#c2d4c8;margin-top:5px"></div>
+    </div>
+    <div id="offlineNotice" class="hide" role="status" style="color:#ffd85f;font-size:12px;margin-bottom:8px">मित्रांसोबत खेळण्यासाठी Internet सुरू करा — किंवा खाली Bot सोबत ऑफलाईन खेळा!</div>
+    <div id="inviteBanner" class="inviteBanner hide"></div>
+    <input id="name" class="field" maxlength="16" placeholder="तुमचे नाव">
+    <div class="row">
+      <button id="createBtn" class="btn gold" style="flex:1;padding:11px" onclick="createRoom()">+ नवीन टेबल</button>
+      <input id="joinCode" class="field" style="flex:1;margin:0;text-align:center;text-transform:uppercase;letter-spacing:2px" maxlength="6" placeholder="ROOM CODE">
+      <button id="joinBtn" class="btn blue" style="padding:11px 14px" onclick="joinRoom()">JOIN</button>
+    </div>
+
+    <div id="waiting" class="roomInfo hide">
+      <div style="font-size:11px;color:#9fb2aa">टेबल कोड</div>
+      <div id="roomCode" class="code">----</div>
+      <div id="connectionStatus" style="font-size:11px;color:#f2ce77;margin:5px 0 8px" role="status"></div>
+      <div id="lobbyPlayers" class="playersList"></div>
+      <div id="botControls" class="row" style="justify-content:center;margin-bottom:9px">
+        <button class="btn ghost miniBtn" type="button" onclick="addLobbyBot()">+ Bot जोडा</button>
+        <button class="btn ghost miniBtn" type="button" onclick="removeLobbyBot()">- Bot काढा</button>
+      </div>
+      <div class="row" style="flex-wrap:wrap">
+        <button class="btn waBtn" style="flex:1;min-width:150px" type="button" onclick="inviteWhatsApp()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.03 2a10 10 0 0 0-8.57 15.16L2 22l5-1.31A10 10 0 1 0 12.03 2Zm5.82 14.18c-.25.7-1.44 1.33-2 1.4-.52.08-1.18.11-1.91-.12-.44-.14-1-.33-1.72-.65-3.03-1.31-5-4.38-5.15-4.58-.15-.2-1.23-1.64-1.23-3.13s.78-2.22 1.06-2.52c.28-.3.61-.37.81-.37h.58c.18 0 .44-.07.69.53.25.61.86 2.1.93 2.25.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.18-.32.4-.45.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.68 2.09 1.16 1.03 2.13 1.35 2.43 1.5.3.15.48.13.66-.08.18-.2.75-.88.95-1.18.2-.3.4-.25.68-.15.28.1 1.77.83 2.07.98.3.15.5.23.58.35.08.13.08.73-.17 1.43Z"/></svg>
+          WhatsApp Invite
+        </button>
+        <button class="btn ghost" type="button" onclick="copyInvite()" title="Link Copy करा">📋 Copy</button>
+        <button id="startBtn" class="btn gold" style="flex:1;min-width:120px" onclick="startGame()">खेळ सुरू करा</button>
+      </div>
+      <div style="margin-top:8px">
+        <button class="btn ghost miniBtn" type="button" onclick="leaveLobbyRoom()">बाहेर पडा</button>
+      </div>
+    </div>
+
+    <div id="soloBox" class="soloBox">
+      <div class="soloTitle">🤖 ऑफलाईन सराव (Internet शिवाय Bot सोबत खेळा)</div>
+      <div class="row" style="justify-content:center">
+        <button class="btn green miniBtn" style="flex:1" type="button" onclick="startSolo(1)">1 Bot</button>
+        <button class="btn green miniBtn" style="flex:1" type="button" onclick="startSolo(2)">2 Bots</button>
+        <button class="btn green miniBtn" style="flex:1" type="button" onclick="startSolo(3)">3 Bots</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Round Summary / Game Over Modal -->
+<div id="roundModal" class="modal overlayOnly hide">
+  <div class="panel wide">
+    <h2 id="roundModalTitle" style="margin:0 0 4px;color:var(--gold)">राऊंड पूर्ण</h2>
+    <p id="roundModalSub" style="margin:0 0 8px;color:#bfe0cf;font-size:12px"></p>
+    <div id="roundShowHand" class="showHand hide"></div>
+    <table class="scoreTable">
+      <thead><tr><th>खेळाडू</th><th>स्थिती</th><th>या राऊंडचे</th><th>एकूण</th></tr></thead>
+      <tbody id="roundScoreBody"></tbody>
+    </table>
+    <div id="roundModalActions" class="row" style="justify-content:flex-end;margin-top:12px"></div>
+  </div>
+</div>
+
+<!-- Confirmation Modal (Drop / Declare / Joker Discard) -->
+<div id="confirmModal" class="modal overlayOnly hide">
+  <div class="panel">
+    <h2 id="confirmTitle" style="margin:0 0 8px;color:var(--gold);font-size:18px">खात्री करा</h2>
+    <p id="confirmMsg" style="margin:0 0 14px;color:#dcebe3;font-size:13px;line-height:1.5"></p>
+    <div class="row" style="justify-content:center">
+      <button class="btn ghost" style="flex:1" type="button" onclick="closeConfirm()">रद्द करा</button>
+      <button id="confirmOkBtn" class="btn gold" style="flex:1" type="button">हो, पुढे जा</button>
+    </div>
+  </div>
+</div>
+
+<!-- Scoreboard Modal -->
+<div id="scoreModal" class="modal overlayOnly hide">
+  <div class="panel wide">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <h2 style="margin:0;color:var(--gold);font-size:18px">🏆 151 Pool स्कोअरबोर्ड</h2>
+      <button class="btn ghost miniBtn" type="button" onclick="closeScoreModal()">बंद करा</button>
+    </div>
+    <table class="scoreTable">
+      <thead><tr><th>खेळाडू</th><th>स्थिती</th><th>स्कोअर</th></tr></thead>
+      <tbody id="liveScoreBody"></tbody>
+    </table>
+    <div class="row" style="justify-content:space-between;margin-top:10px">
+      <span style="font-size:11px;color:#9fb2aa">151 किंवा त्यापेक्षा जास्त गुण झाल्यास खेळाडू OUT होतो.</span>
+      <button class="btn red miniBtn" type="button" onclick="exitToLobby()">Lobby वर जा</button>
+    </div>
+  </div>
+</div>
+
+<!-- Rules Modal -->
+<div id="rulesModal" class="modal overlayOnly hide">
+  <div class="panel wide">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <h2 style="margin:0;color:var(--gold);font-size:18px">📘 आपली रमी (151 Pool) नियम</h2>
+      <button class="btn ghost miniBtn" type="button" onclick="closeRulesModal()">बंद करा</button>
+    </div>
+    <ul class="rulesList">
+      <li><b>1st Life (Pure Sequence):</b> एकाच रंगाची (Suit) सलग ३+ पाने, कोणत्याही जोकरशिवाय (उदा. 4♠ 5♠ 6♠ किंवा Q♥ K♥ A♥). Wild Joker स्वतःच्या नैसर्गिक जागी असल्यास Pure मानला जातो.</li>
+      <li><b>2nd Life (Sequence):</b> आणखी एक Pure किंवा Joker वापरून बनवलेला Impure Sequence (किमान ३ पाने).</li>
+      <li><b>Set:</b> वेगवेगळ्या रंगांची एकाच क्रमांकाची ३ किंवा ४ पाने (उदा. 9♠ 9♥ 9♦).</li>
+      <li><b>DECLARE:</b> पाळीत १ पान उचलल्यानंतर, १ पान टाकण्यासाठी निवडून DECLARE दाबा. उरलेली १३ पाने वैध असणे आवश्यक आहे.</li>
+      <li><b>गुण व दंड:</b> A, K, Q, J, 10 = 10 pts; 2–9 = तितकेच pts; Joker = 0 pts. कमाल दंड = 80 pts.</li>
+      <li><b>Drop:</b> पहिल्या पाळीत पान न उचलता Drop = <b>20 pts</b>; नंतर Middle Drop = <b>40 pts</b>; चुकीचा Show = <b>80 pts</b>.</li>
+      <li><b>151 Pool:</b> 151+ गुण होणारा खेळाडू OUT होतो; शेवटचा उरलेला खेळाडू विजेता ठरतो!</li>
+    </ul>
+  </div>
+</div>
+
+<div id="toast" class="toast hide"></div>
+
+<script>
+const SUITS=[
+ {n:"S",s:"♠",red:false},{n:"H",s:"♥",red:true},{n:"C",s:"♣",red:false},{n:"D",s:"♦",red:true}
+], LABEL=["","A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+const BOT_NAMES=["राजू Bot","प्रिया Bot","अमित Bot","स्नेहा Bot","रोहित Bot"];
+const POOL_LIMIT=151;
+const PUBLIC_WEB_URL="https://apli-rummy.vercel.app";
+const vibe=p=>{try{navigator.vibrate?.(p)}catch{}};
+const uid=()=>crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now();
+const meId=(()=>{
+  try{
+    let id=sessionStorage.getItem("apli_rummy_pid");
+    if(!id){id="p_"+uid().slice(0,8);sessionStorage.setItem("apli_rummy_pid",id);}
+    return id;
+  }catch{return "p_"+uid().slice(0,8);}
+})();
+
+let meName="",room="",isHost=false,isOffline=false,peer=null,hostConn=null,conns=[];
+let players=[],deck=[],discard=[],wildRank=0,wildCard=null,turn=0,roundNo=1,selected=new Set(),timer=30,timerId=null,gameOn=false;
+let roundSummary=null,drag=null,pendingConfirm=null,soundOn=true,audioCtx=null;
+let lastTurnKey="",prevMineTurn=false,prevGameOn=false;
+
+try{soundOn=localStorage.getItem("apli_rummy_sound")!=="0";}catch{}
+updateSoundBtn();
+
+// Sound synthesizer (Web Audio API, no external files)
+function playTone(freq,dur=0.07,type="triangle",vol=0.06,delay=0){
+  if(!soundOn)return;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    if(!audioCtx)audioCtx=new AC();
+    if(audioCtx.state==="suspended")audioCtx.resume().catch(()=>{});
+    const t=audioCtx.currentTime+delay;
+    const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+    osc.type=type;osc.frequency.setValueAtTime(freq,t);
+    gain.gain.setValueAtTime(0.0001,t);
+    gain.gain.exponentialRampToValueAtTime(vol,t+0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    osc.connect(gain);gain.connect(audioCtx.destination);
+    osc.start(t);osc.stop(t+dur+0.02);
+  }catch{}
+}
+const sfx={
+  tap:()=>{vibe(8);playTone(540,0.04,"sine",0.03)},
+  draw:()=>{vibe(14);playTone(380,0.05,"triangle",0.05);playTone(520,0.06,"triangle",0.04,0.04)},
+  discard:()=>{vibe(14);playTone(460,0.05,"triangle",0.05);playTone(300,0.07,"triangle",0.04,0.04)},
+  sort:()=>{vibe(12);playTone(440,0.04,"sine",0.04);playTone(620,0.05,"sine",0.04,0.04)},
+  turn:()=>{vibe([18,30,18]);playTone(587,0.08,"sine",0.06);playTone(880,0.12,"sine",0.06,0.08)},
+  win:()=>{vibe([30,40,30,40,60]);playTone(523,0.1,"triangle",0.07,0);playTone(659,0.1,"triangle",0.07,0.1);playTone(784,0.14,"triangle",0.08,0.2);playTone(1046,0.24,"triangle",0.08,0.34)},
+  bad:()=>{vibe([60,30,60]);playTone(220,0.12,"sawtooth",0.05,0);playTone(170,0.18,"sawtooth",0.05,0.13)}
+};
+function toggleSound(){soundOn=!soundOn;try{localStorage.setItem("apli_rummy_sound",soundOn?"1":"0")}catch{};updateSoundBtn();toast(soundOn?"आवाज चालू":"आवाज बंद")}
+function updateSoundBtn(){const b=document.querySelector("#soundBtn");if(b)b.textContent=soundOn?"🔊":"🔇"}
+
+function toast(s){let e=document.querySelector("#toast");e.textContent=s;e.classList.remove("hide");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.add("hide"),2200)}
+function me(){return players.find(p=>p.id===meId)}
+function active(){return players[turn]}
+function makePlayer(id,name,isBot=false){
+  return {id,name,isBot,score:0,out:false,dropped:false,dropType:"",roundDelta:0,timeouts:0,groups:[],drawn:false,firstTurn:false,lastDrawnId:null,lastOpenDrawnId:null}
+}
+function cleanName(){let n=document.querySelector("#name").value.trim();if(!n){toast("आधी तुमचे नाव टाका");document.querySelector("#name").focus();return""}n=n.slice(0,16);try{localStorage.setItem("apli_rummy_name",n)}catch{}return n}
+function randomCode(){const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<4;i++)s+=chars[Math.floor(Math.random()*chars.length)];return s}
+function ensurePlayerGroups(player){if(!player)return;if(!Array.isArray(player.groups))player.groups=[];}
+function addCardToHand(player,card){
+  if(!player||!card)return;
+  ensurePlayerGroups(player);
+  player.lastDrawnId=card.id;
+  if(player.groups.length===0){player.groups.push([card]);return;}
+  const lastGroup=player.groups[player.groups.length-1];
+  if(Array.isArray(lastGroup)&&lastGroup.length>0&&lastGroup.length<4){lastGroup.push(card);return;}
+  player.groups.push([card]);
+}
+function connectionStatus(s){const el=document.querySelector("#connectionStatus");if(el)el.textContent=s;toast(s)}
+
+// Prefill saved name & ?room=XXXX invite link
+(function initLobby(){
+  try{
+    const saved=localStorage.getItem("apli_rummy_name");
+    if(saved)document.querySelector("#name").value=saved;
+  }catch{}
+  const qp=new URLSearchParams(location.search).get("room");
+  if(qp&&/^[A-Za-z0-9]{4,6}$/.test(qp.trim())){
+    const code=qp.trim().toUpperCase();
+    document.querySelector("#joinCode").value=code;
+    const ban=document.querySelector("#inviteBanner");
+    ban.textContent=`📩 तुम्हाला टेबल ${code} वर खेळण्याचे आमंत्रण मिळाले आहे! तुमचे नाव टाका आणि JOIN दाबा.`;
+    ban.classList.remove("hide");
+  }
+})();
+
+function ensurePeer(){
+ if(window.Peer)return Promise.resolve();
+ return new Promise((resolve,reject)=>{let script=document.createElement("script");script.src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js";
+  script.onload=()=>window.Peer?resolve():reject(Error("PeerJS missing"));script.onerror=()=>reject(Error("PeerJS failed to load"));document.head.appendChild(script)
+ })
+}
+function cleanupNet(){
+  clearInterval(timerId);
+  try{conns.forEach(c=>c.close())}catch{}
+  try{hostConn?.close()}catch{}
+  try{peer?.destroy()}catch{}
+  conns=[];hostConn=null;peer=null;
+}
+
+async function createRoom(retry=false){
+ meName=cleanName();if(!meName)return;
+ isHost=true;isOffline=false;room=randomCode();players=[makePlayer(meId,meName)];
+ showWaiting();connectionStatus("टेबल जोडत आहे…");
+ document.querySelector("#startBtn").disabled=true;
+ try{
+  await ensurePeer();cleanupNet();
+  peer=new Peer("apli-rummy-"+room);let creatingPeer=peer;
+  setTimeout(()=>{if(peer===creatingPeer&&!peer.open){connectionStatus("टेबल जोडण्यास वेळ लागतो आहे. Internet तपासा किंवा ऑफलाईन Bot सोबत खेळा.")}},12000);
+  peer.on("open",()=>{connectionStatus("टेबल तयार! WhatsApp वर मित्रांना आमंत्रण पाठवा.");document.querySelector("#startBtn").disabled=false;renderLobby()});
+  peer.on("connection",c=>{
+    conns.push(c);
+    c.on("data",d=>onHostData(d,c));
+    c.on("close",()=>{
+      conns=conns.filter(x=>x!==c);
+      if(c.pid&&!gameOn&&!roundSummary){
+        players=players.filter(p=>p.id!==c.pid);
+        broadcast({t:"LOBBY",players});renderLobby();
+      }
+    });
+  });
+  peer.on("error",e=>{
+    if(e.type==="unavailable-id"&&!retry){createRoom(true);return;}
+    connectionStatus("टेबल जोडता आले नाही ("+(e.type||"network")+"). Internet तपासा.");
+    document.querySelector("#startBtn").disabled=true;
+  });
+ }catch(e){connectionStatus("गेमची connection library लोड झाली नाही. ऑफलाईन Bot सोबत खेळू शकता.")}
+}
+
+async function joinRoom(){
+ meName=cleanName();room=document.querySelector("#joinCode").value.trim().toUpperCase();
+ if(!meName)return;
+ if(!/^[A-Z0-9]{4,6}$/.test(room))return toast("४ अक्षरी room code टाका");
+ isHost=false;isOffline=false;showWaiting();connectionStatus("टेबल शोधत आहे…");
+ try{
+  await ensurePeer();cleanupNet();
+  peer=new Peer();
+  peer.on("open",()=>{
+   hostConn=peer.connect("apli-rummy-"+room,{reliable:true});
+   hostConn.on("open",()=>{connectionStatus("टेबल जोडले! Host खेळ सुरू करेल.");hostConn.send({t:"JOIN",p:makePlayer(meId,meName)})});
+   hostConn.on("data",onClientData);
+   hostConn.on("close",()=>toast("Host शी connection तुटले"));
+   hostConn.on("error",()=>connectionStatus("Room code किंवा internet connection तपासा."));
+  });
+  peer.on("error",e=>connectionStatus("टेबलशी connection झाले नाही ("+(e.type||"network")+")."));
+ }catch(e){connectionStatus("गेमची connection library लोड झाली नाही. Internet तपासून पेज refresh करा.")}
+}
+
+function showWaiting(){
+  document.querySelector("#waiting").classList.remove("hide");
+  document.querySelector("#soloBox").classList.add("hide");
+  document.querySelector("#roomCode").textContent=room;
+  renderLobby();
+}
+function leaveLobbyRoom(){
+  cleanupNet();room="";isHost=false;players=[];
+  document.querySelector("#waiting").classList.add("hide");
+  document.querySelector("#soloBox").classList.remove("hide");
+}
+function renderLobby(){
+ document.querySelector("#lobbyPlayers").innerHTML=players.map(p=>`<span class="chip ${p.isBot?"botChip":""}">${p.isBot?"🤖":"👤"} ${esc(p.name)}${p.id===meId?" (तुम्ही)":""}</span>`).join("");
+ document.querySelector("#startBtn").classList.toggle("hide",!isHost);
+ document.querySelector("#botControls").classList.toggle("hide",!isHost);
+}
+function addLobbyBot(){
+ if(!isHost)return;
+ if(players.length>=6)return toast("टेबलवर कमाल 6 खेळाडू बसू शकतात");
+ const used=new Set(players.map(p=>p.name));
+ const bName=BOT_NAMES.find(n=>!used.has(n))||("Bot "+(players.filter(p=>p.isBot).length+1));
+ players.push(makePlayer("bot_"+uid().slice(0,5),bName,true));
+ broadcast({t:"LOBBY",players});renderLobby();
+}
+function removeLobbyBot(){
+ if(!isHost)return;
+ const idx=[...players].reverse().findIndex(p=>p.isBot);
+ if(idx<0)return toast("काढण्यासाठी कोणताही Bot नाही");
+ players.splice(players.length-1-idx,1);
+ broadcast({t:"LOBBY",players});renderLobby();
+}
+
+function startSolo(botCount){
+ meName=cleanName();if(!meName)return;
+ cleanupNet();
+ isHost=true;isOffline=true;room="SOLO";
+ players=[makePlayer(meId,meName)];
+ for(let i=0;i<botCount;i++)players.push(makePlayer("bot_"+(i+1),BOT_NAMES[i]||("Bot "+(i+1)),true));
+ roundNo=1;roundSummary=null;
+ document.querySelector("#lobby").classList.add("hide");
+ newRound();
+}
+
+function onHostData(d,c){
+ if(d.t==="JOIN"){
+  // Allow existing player to reconnect mid-game
+  let existing=players.find(p=>p.id===d.p.id);
+  if(existing){
+    existing.name=d.p.name||existing.name;
+    c.pid=existing.id;
+    c.send(gameOn||roundSummary?{t:"STATE",state:state()}:{t:"LOBBY",players});
+    return;
+  }
+  if(gameOn||roundSummary)return c.send({t:"ERR",msg:"गेम आधीच सुरू आहे"});
+  if(players.length>=6)return c.send({t:"ERR",msg:"टेबल full आहे (कमाल 6)"});
+  let np=makePlayer(d.p.id,d.p.name);
+  players.push(np);c.pid=np.id;
+  broadcast({t:"LOBBY",players});renderLobby();
+ }else if(d.t==="ACTION"){
+  applyAction(d.action,d.pid||c.pid);
+ }
+}
+function onClientData(d){
+ if(d.t==="LOBBY"){players=d.players;renderLobby()}
+ if(d.t==="STATE"){loadState(d.state)}
+ if(d.t==="TOAST"){toast(d.msg)}
+ if(d.t==="ERR"){toast(d.msg)}
+}
+function broadcast(msg){if(isOffline)return;conns.forEach(c=>{if(c.open)c.send(msg)})}
+function state(){return {players,deck,discard,wildRank,wildCard,turn,roundNo,gameOn,timer,roundSummary}}
+function sync(){if(isHost&&!isOffline)broadcast({t:"STATE",state:state()})}
+function broadcastToast(msg){toast(msg);if(isHost&&!isOffline)broadcast({t:"TOAST",msg})}
+function request(action){if(isHost)applyAction(action,meId);else if(hostConn?.open)hostConn.send({t:"ACTION",action,pid:meId})}
+
+function loadState(s){
+ const turnKey=s.roundNo+":"+s.turn+":"+s.gameOn;
+ const turnChanged=turnKey!==lastTurnKey;
+ players=s.players;deck=s.deck;discard=s.discard;wildRank=s.wildRank;wildCard=s.wildCard;
+ turn=s.turn;roundNo=s.roundNo;gameOn=s.gameOn;roundSummary=s.roundSummary;
+ document.querySelector("#lobby").classList.add("hide");
+ if(turnChanged){
+  lastTurnKey=turnKey;
+  selected.clear();
+  timer=s.timer??30;
+  resetTimer(timer);
+ }else if(typeof s.timer==="number"&&Math.abs(s.timer-timer)>2){
+  timer=s.timer;
+ }
+ // Prune any selected IDs no longer in my hand
+ const myIds=new Set((me()?.groups||[]).flat().map(c=>c.id));
+ for(const id of [...selected])if(!myIds.has(id))selected.delete(id);
+ render();
+}
+
+function startGame(){
+ if(!isHost)return;
+ if(players.length<2){players.push(makePlayer("bot_1",BOT_NAMES[0],true))}
+ roundNo=1;roundSummary=null;
+ players.forEach(p=>{p.score=0;p.out=false;ensurePlayerGroups(p);});
+ document.querySelector("#lobby").classList.add("hide");
+ newRound();
+}
+
+function shuffle(a){
+ for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+ return a;
+}
+function newDeck(){
+ let a=[];
+ for(let d=0;d<2;d++){
+  for(let s of SUITS)for(let r=1;r<=13;r++)a.push({id:uid(),suit:s.n,symbol:s.s,red:s.red,rank:r,label:LABEL[r]});
+  a.push({id:uid(),suit:"J",symbol:"★",red:false,rank:0,label:"JKR"});
+ }
+ return shuffle(a);
+}
+
+function newRound(){
+ if(!isHost)return;
+ roundSummary=null;
+ let alive=players.filter(p=>!p.out);
+ if(alive.length<=1){
+  gameOn=false;
+  roundSummary={roundNo,title:"🏆 मॅच समाप्त!",subtitle:`विजेता: ${alive[0]?.name||"—"}`,winnerId:alive[0]?.id,winnerName:alive[0]?.name||"—",winnerGroups:null,isGameOver:true,rows:buildScoreRows()};
+  render();sync();return;
+ }
+ deck=newDeck();
+ let cut=deck.pop();
+ wildCard=cut;
+ wildRank=cut.rank||1; // Printed Joker cut makes Aces wild
+ discard=[deck.pop()];
+ players.forEach(p=>{
+  ensurePlayerGroups(p);
+  p.drawn=false;p.firstTurn=false;p.dropped=false;p.dropType="";p.roundDelta=0;p.timeouts=0;p.lastDrawnId=null;p.lastOpenDrawnId=null;
+  p.groups=p.out?[]:autoGroups(deck.splice(0,13));
+ });
+ turn=players.findIndex(p=>!p.out);
+ gameOn=true;selected.clear();
+ lastTurnKey=roundNo+":"+turn+":"+gameOn;
+ resetTimer(30);render();sync();botMaybe();
+}
+
+function drawFromDeck(){
+ if(deck.length===0){
+  if(discard.length<=1)return null;
+  let top=discard.pop();
+  deck=shuffle(discard);
+  discard=[top];
+  broadcastToast("बंद डेक संपल्यामुळे उघडे पत्ते पुन्हा शफल केले!");
+ }
+ return deck.pop();
+}
+
+function applyAction(a,pid){
+ if(!isHost||!gameOn)return;
+ let p=players.find(x=>x.id===pid);if(!p||p.out||p.dropped)return;
+ ensurePlayerGroups(p);
+ if(a.k==="DRAW_CLOSED"||a.k==="DRAW_OPEN"){
+  if(active()?.id!==pid||p.drawn)return;
+  let c=a.k==="DRAW_CLOSED"?drawFromDeck():discard.pop();
+  if(!c){toast("पत्ते उपलब्ध नाहीत");return;}
+  addCardToHand(p,c);
+  p.drawn=true;p.firstTurn=true;p.timeouts=0;
+  p.lastOpenDrawnId=(a.k==="DRAW_OPEN")?c.id:null;
+  if(pid===meId)sfx.draw();
+ }else if(a.k==="DISCARD"){
+  if(active()?.id!==pid||!p.drawn)return;
+  if(p.lastOpenDrawnId&&p.lastOpenDrawnId===a.id){
+    if(pid===meId)toast("उघड्या डेकमधून उचललेले तेच पान लगेच टाकता येत नाही!");
+    else if(!p.isBot)conns.find(x=>x.pid===pid)?.send({t:"TOAST",msg:"उघड्या डेकमधून उचललेले तेच पान लगेच टाकता येत नाही!"});
+    return;
+  }
+  let c=removeCard(p,a.id);if(!c)return;
+  discard.push(c);p.drawn=false;p.lastDrawnId=null;p.lastOpenDrawnId=null;p.timeouts=0;
+  if(pid===meId)sfx.discard();
+  nextTurn();
+ }else if(a.k==="REORDER"){
+  // Validate same card set before accepting reorder
+  let oldIds=p.groups.flat().map(c=>c.id).sort().join(",");
+  let newFlat=(a.groups||[]).flat();
+  let newIds=newFlat.map(c=>c.id).sort().join(",");
+  if(oldIds===newIds&&newFlat.length===p.groups.flat().length){
+   p.groups=a.groups.filter(g=>Array.isArray(g)&&g.length>0);
+  }
+  if(isHost&&pid===meId){render();sync();return;}
+ }else if(a.k==="DROP"){
+  if(active()?.id!==pid)return;
+  let pen=(!p.firstTurn&&!p.drawn)?20:40;
+  p.score+=pen;p.roundDelta=pen;p.dropped=true;p.dropType=pen===20?"First Drop":"Middle Drop";p.drawn=false;p.lastDrawnId=null;p.lastOpenDrawnId=null;
+  if(p.score>=POOL_LIMIT)p.out=true;
+  broadcastToast(`${p.name} Drop झाला (+${pen} pts)`);
+  checkAfterEliminationOrDrop(`${p.name} Drop झाला (+${pen} pts)`);
+  return;
+ }else if(a.k==="DECLARE"){
+  if(active()?.id!==pid||!p.drawn)return;
+  resolveDeclare(p,a.discardId);
+  return;
+ }
+ render();sync();botMaybe();
+}
+
+function checkAfterEliminationOrDrop(reasonMsg){
+ let contenders=players.filter(x=>!x.out&&!x.dropped);
+ if(contenders.length<=1){
+  let winP=contenders[0];
+  finishRound({
+    title:winP?`🎉 ${winP.name} राऊंड विजेता!`:"राऊंड पूर्ण",
+    subtitle:reasonMsg+" — शेवटचा खेळाडू विजयी!",
+    winnerId:winP?.id||"",
+    winnerName:winP?.name||"—",
+    winnerGroups:winP?.groups||null
+  });
+ }else{
+  nextTurn();render();sync();botMaybe();
+ }
+}
+
+function removeCard(p,id){
+ for(let g of p.groups){
+  let i=g.findIndex(c=>c.id===id);
+  if(i>=0){let c=g.splice(i,1)[0];p.groups=p.groups.filter(x=>x.length);return c;}
+ }
+}
+
+function nextTurn(){
+ if(!players.some(p=>!p.out&&!p.dropped))return;
+ let guard=0;
+ do{turn=(turn+1)%players.length;guard++;}while((players[turn].out||players[turn].dropped)&&guard<=players.length+1);
+ lastTurnKey=roundNo+":"+turn+":"+gameOn;
+ resetTimer(30);
+}
+
+function resolveDeclare(p,discardId){
+ let dc=removeCard(p,discardId);if(dc)discard.push(dc);
+ p.drawn=false;p.lastDrawnId=null;p.lastOpenDrawnId=null;
+ if(isValidShow(p.groups)){
+  p.roundDelta=0;
+  players.forEach(x=>{
+   if(x.id!==p.id&&!x.out&&!x.dropped){
+    let pen=handPenalty(x);
+    x.score+=pen;x.roundDelta=pen;
+    if(x.score>=POOL_LIMIT)x.out=true;
+   }
+  });
+  sfx.win();
+  finishRound({
+    title:`🎉 ${p.name} चा VALID SHOW!`,
+    subtitle:`${p.name} ने राऊंड ${roundNo} जिंकला (0 pts)`,
+    winnerId:p.id,
+    winnerName:p.name,
+    winnerGroups:p.groups
+  });
+ }else{
+  p.score+=80;p.roundDelta=80;p.dropped=true;p.dropType="Wrong Show";
+  if(p.score>=POOL_LIMIT)p.out=true;
+  sfx.bad();
+  broadcastToast(`❌ ${p.name} चा Wrong Show! (+80 pts)`);
+  checkAfterEliminationOrDrop(`❌ ${p.name} चा Wrong Show (+80 pts)`);
+ }
+}
+
+function buildScoreRows(){
+ return players.map(x=>({
+  id:x.id,name:x.name,isBot:x.isBot,
+  score:x.score,delta:x.roundDelta||0,
+  out:x.out,dropped:x.dropped,dropType:x.dropType
+ }));
+}
+
+function finishRound({title,subtitle,winnerId,winnerName,winnerGroups}){
+ players.forEach(p=>{if(p.score>=POOL_LIMIT)p.out=true;});
+ let alive=players.filter(p=>!p.out);
+ let isGameOver=alive.length<=1;
+ roundNo++;
+ gameOn=false;
+ clearInterval(timerId);
+ roundSummary={
+  roundNo:roundNo-1,
+  title:isGameOver?`🏆 विजेता: ${alive[0]?.name||winnerName}`:title,
+  subtitle:isGameOver?`151 Pool मॅच पूर्ण! (${title})`:subtitle,
+  winnerId,winnerName,winnerGroups,isGameOver,
+  rows:buildScoreRows()
+ };
+ lastTurnKey=roundNo+":"+turn+":"+gameOn;
+ render();sync();
+}
+
+function isJ(c){return c&&(c.rank===0||c.rank===wildRank)}
+function points(c){return isJ(c)?0:(c.rank===1||c.rank>=10?10:c.rank)}
+function groupRawPoints(g){return (g||[]).reduce((s,c)=>s+points(c),0)}
+function consecutive(r){return r.every((x,i)=>i===0||x===r[i-1]+1)}
+
+function validate(g){
+ if(!g||g.length<3)return{valid:false,points:groupRawPoints(g),type:"Invalid"};
+ // Pure Sequence: NO printed jokers, all same suit, distinct consecutive ranks (wild joker allowed in natural place!)
+ if(g.every(c=>c.rank>0&&c.suit===g[0].suit)){
+  let r=g.map(c=>c.rank);
+  if(new Set(r).size===g.length){
+   let lo=[...r].sort((a,b)=>a-b);
+   let hi=r.map(x=>x===1?14:x).sort((a,b)=>a-b);
+   if(consecutive(lo)||consecutive(hi))return{valid:true,pure:true,sequence:true,points:0,type:"Pure"};
+  }
+ }
+ let jok=g.filter(isJ),n=g.filter(c=>!isJ(c));
+ // Impure Sequence: at least 1 natural card, same suit, unique ranks, gap <= jokers
+ if(n.length>=1&&g.length<=13&&n.every(c=>c.suit===n[0].suit)){
+  let r=[...new Set(n.map(c=>c.rank))].sort((a,b)=>a-b);
+  if(r.length===n.length){
+   let gap=r.at(-1)-r[0]+1-r.length;
+   if(gap<=jok.length)return{valid:true,sequence:true,points:0,type:"Sequence"};
+   let hi=r.map(x=>x===1?14:x).sort((a,b)=>a-b);
+   gap=hi.at(-1)-hi[0]+1-hi.length;
+   if(gap<=jok.length)return{valid:true,sequence:true,points:0,type:"Sequence"};
+  }
+ }
+ // Set: 3 or 4 cards, at least 1 natural card, same rank, distinct suits
+ if(g.length<=4&&n.length>=1&&n.every(c=>c.rank===n[0].rank)&&new Set(n.map(c=>c.suit)).size===n.length){
+  return{valid:true,set:true,points:0,type:"Set"};
+ }
+ return{valid:false,points:groupRawPoints(g),type:"Invalid"};
+}
+
+function isValidShow(groups){
+ if(!Array.isArray(groups))return false;
+ if(groups.flat().length!==13)return false;
+ let rs=groups.map(validate);
+ return rs.some(x=>x.pure)&&rs.filter(x=>x.sequence).length>=2&&rs.every(x=>x.valid);
+}
+
+function handPenalty(p){
+ let gs=p.groups||[],rs=gs.map(validate);
+ let pure=rs.some(x=>x.pure),seq=rs.filter(x=>x.sequence).length;
+ if(!pure)return Math.min(80,gs.flat().reduce((s,c)=>s+points(c),0));
+ if(seq<2)return Math.min(80,gs.reduce((s,g,i)=>rs[i].pure?s:s+groupRawPoints(g),0));
+ return Math.min(80,gs.reduce((s,g,i)=>rs[i].valid?s:s+groupRawPoints(g),0));
+}
+
+// Smart Auto-Grouping (handles Pure with natural wild jokers, Q-K-A, duplicates, impure seqs with jokers, and sets)
+function autoGroups(cards){
+ let left=[...cards],out=[];
+ // 1. Extract Pure Sequences (natural cards including wild jokers in natural suit+rank)
+ for(let sn of ["S","H","C","D"]){
+  let found=true;
+  while(found){
+   found=false;
+   let suitCards=left.filter(c=>c.suit===sn&&c.rank>0);
+   if(suitCards.length<3)break;
+   // Check both Ace-low and Ace-high runs
+   let byRank=new Map();
+   suitCards.forEach(c=>{if(!byRank.has(c.rank))byRank.set(c.rank,c);});
+   let bestRun=[];
+   for(let useHigh of [false,true]){
+    let entries=[...byRank.values()].map(c=>({c,r:useHigh&&c.rank===1?14:c.rank})).sort((a,b)=>a.r-b.r);
+    let run=[];
+    for(let item of entries){
+     if(!run.length||item.r===run.at(-1).r+1)run.push(item);
+     else{if(run.length>=3&&run.length>bestRun.length)bestRun=run;run=[item];}
+    }
+    if(run.length>=3&&run.length>bestRun.length)bestRun=run;
+   }
+   if(bestRun.length>=3){
+    let take=bestRun.length>=6?bestRun.slice(0,3).map(x=>x.c):bestRun.map(x=>x.c);
+    out.push(take);
+    let ids=new Set(take.map(x=>x.id));
+    left=left.filter(x=>!ids.has(x.id));
+    found=true;
+   }
+  }
+ }
+ // 2. Extract Natural Sets (non-jokers)
+ for(let r=1;r<=13;r++){
+  let a=left.filter(c=>c.rank===r&&!isJ(c));
+  let uniq=[...new Map(a.map(c=>[c.suit,c])).values()];
+  if(uniq.length>=3){
+   let take=uniq.slice(0,4);
+   out.push(take);
+   let ids=new Set(take.map(x=>x.id));
+   left=left.filter(x=>!ids.has(x.id));
+  }
+ }
+ // 3. Use Jokers to complete Impure Sequences (gap 0 or 1 in same suit)
+ let jokers=left.filter(isJ);
+ let rem=left.filter(c=>!isJ(c));
+ for(let sn of ["S","H","C","D"]){
+  if(!jokers.length)break;
+  let sc=rem.filter(c=>c.suit===sn).sort((a,b)=>a.rank-b.rank);
+  for(let i=0;i<sc.length&&jokers.length;i++){
+   for(let j=i+1;j<sc.length&&jokers.length;j++){
+    let c1=sc[i],c2=sc[j];
+    let diffLo=c2.rank-c1.rank;
+    let diffHi=(c1.rank===1?14:c1.rank)-(c2.rank===1?14:c2.rank);
+    let diff=Math.min(diffLo,Math.abs(diffHi));
+    if(diff===1||diff===2){
+     let jkr=jokers.pop();
+     let grp=[c1,c2,jkr];
+     out.push(grp);
+     let ids=new Set(grp.map(x=>x.id));
+     rem=rem.filter(x=>!ids.has(x.id));
+     sc=rem.filter(c=>c.suit===sn).sort((a,b)=>a.rank-b.rank);
+     i=-1;break;
+    }
+   }
+  }
+ }
+ // 4. Use remaining Jokers to complete 2-card Sets
+ for(let r=1;r<=13&&jokers.length;r++){
+  let a=rem.filter(c=>c.rank===r);
+  let uniq=[...new Map(a.map(c=>[c.suit,c])).values()];
+  if(uniq.length===2){
+   let jkr=jokers.pop();
+   let grp=[...uniq,jkr];
+   out.push(grp);
+   let ids=new Set(grp.map(x=>x.id));
+   rem=rem.filter(x=>!ids.has(x.id));
+  }
+ }
+ // 5. Remaining Jokers in a dedicated group
+ if(jokers.length)out.push(jokers);
+ // 6. Remaining deadwood grouped by suit, sorted by rank
+ if(rem.length){
+  let map={};
+  rem.sort((a,b)=>a.rank-b.rank).forEach(c=>(map[c.suit]??=[]).push(c));
+  out.push(...Object.values(map));
+ }
+ return out;
+}
+
+// Player actions
+function drawClosed(){
+ let p=me();if(!gameOn||!p)return;
+ if(active()?.id!==meId)return toast("सध्या तुमची पाळी नाही");
+ if(p.drawn)return toast("तुम्ही आधीच पान उचलले आहे — आता एक पान टाका");
+ request({k:"DRAW_CLOSED"});
+}
+function drawOpen(){
+ let p=me();if(!gameOn||!p)return;
+ if(active()?.id!==meId)return toast("सध्या तुमची पाळी नाही");
+ if(p.drawn)return toast("तुम्ही आधीच पान उचलले आहे — आता एक पान टाका");
+ if(!discard.length)return toast("उघड्या डेकवर पान नाही");
+ request({k:"DRAW_OPEN"});
+}
+function tryDiscard(cardId){
+ let p=me();if(!gameOn||!p)return;
+ if(active()?.id!==meId)return toast("सध्या तुमची पाळी नाही");
+ if(!p.drawn)return toast("आधी एक पान उचला");
+ if(p.lastOpenDrawnId&&p.lastOpenDrawnId===cardId)return toast("उघड्या डेकमधून उचललेले तेच पान लगेच टाकता येत नाही!");
+ let card=p.groups.flat().find(c=>c.id===cardId);
+ if(card&&isJ(card)){
+  openConfirm("जोकर टाकायचा का?",`<b>${esc(card.label+card.symbol)}</b> हा JOKER आहे! हा पान खरंच टाकायचा का?`,()=>{
+   selected.clear();request({k:"DISCARD",id:cardId});
+  },"टाका","red");
+  return;
+ }
+ selected.clear();request({k:"DISCARD",id:cardId});
+}
+function discardSelected(){
+ if(selected.size!==1)return toast("एकच पान निवडा");
+ tryDiscard([...selected][0]);
+}
+function askDropRound(){
+ let p=me();if(!gameOn||!p)return;
+ if(active()?.id!==meId)return toast("फक्त तुमच्या पाळीत Drop करता येते");
+ let pen=(!p.firstTurn&&!p.drawn)?20:40;
+ openConfirm("राऊंड Drop करायचा का?",`तुम्ही हा राऊंड Drop केल्यास तुम्हाला <b>${pen} points</b> (${pen===20?"First Drop":"Middle Drop"}) लागतील.`,()=>{
+  selected.clear();request({k:"DROP"});
+ },`Drop (+${pen} pts)`,"red");
+}
+function declareHand(){
+ let p=me();if(!gameOn||!p)return;
+ if(active()?.id!==meId)return toast("फक्त तुमच्या पाळीत DECLARE करता येते");
+ if(!p.drawn)return toast("आधी एक पान उचला, मग टाकायचे १ पान निवडून DECLARE करा");
+ if(selected.size!==1)return toast("DECLARE करण्यासाठी टाकायचे १ पान निवडा");
+ let discardId=[...selected][0];
+ let testGroups=p.groups.map(g=>g.filter(c=>c.id!==discardId)).filter(g=>g.length);
+ let valid=isValidShow(testGroups);
+ if(valid){
+  openConfirm("✨ VALID SHOW तयार आहे!","तुमची सर्व १३ पाने (1st Life + 2nd Life + इतर ग्रुप्स) अचूक जुळली आहेत. DECLARE करायचे का?",()=>{
+   selected.clear();request({k:"DECLARE",discardId});
+  },"हो, DECLARE करा!","gold");
+ }else{
+  openConfirm("⚠️ सावधान: Show अपूर्ण आहे!","तुमचे ग्रुप्स अजून रमी नियमांप्रमाणे पूर्ण झालेले नाहीत. चुकीचा DECLARE केल्यास <b>80 points</b> दंड लागेल!",()=>{
+   selected.clear();request({k:"DECLARE",discardId});
+  },"तरीही DECLARE करा","red");
+ }
+}
+function makeGroup(){
+ let p=me();if(!p||selected.size<1)return toast("नवीन ग्रुपसाठी किमान १ पान निवडा");
+ let ids=new Set(selected),ng=[],picked=[];
+ p.groups.forEach(g=>{let keep=[];g.forEach(c=>(ids.has(c.id)?picked:keep).push(c));if(keep.length)ng.push(keep)});
+ if(picked.length)ng.push(picked);
+ p.groups=ng;selected.clear();sfx.sort();pushLayout();render();
+}
+function autoSort(){
+ let p=me();if(!p)return;
+ p.groups=autoGroups(p.groups.flat());selected.clear();sfx.sort();pushLayout();render();
+}
+function pushLayout(){let p=me();if(!p)return;request({k:"REORDER",groups:p.groups})}
+
+function cardHTML(c,justDrawnId){
+ let joker=isJ(c),red=c.red?"redSuit":"";
+ let isNew=justDrawnId&&c.id===justDrawnId;
+ return `<div class="card ${red} ${joker?"isJokerCard":""} ${isNew?"justDrawn":""}" data-id="${c.id}">
+  <div class="corner">${c.label}<span class="s">${c.symbol}</span></div>
+  ${isNew?'<div class="newPip">नवीन</div>':''}
+  <div class="bigSuit">${c.symbol}</div>${joker?'<div class="jokerText">★ JKR</div>':""}</div>`
+}
+function openHTML(c){
+ if(!c)return"<span>रिकामे</span>";
+ return `<div class="corner">${c.label}<span class="s">${c.symbol}</span></div><div class="bigSuit">${c.symbol}</div>${isJ(c)?'<div class="jokerText">★ JKR</div>':""}`
+}
+function setLife(sel,ok,label){let e=document.querySelector(sel);e.className="lifeTag"+(ok?" ok":"");e.textContent=label+" "+(ok?"✓":"✕")}
+
+function render(){
+ let p=me()||players[0];if(!p)return;
+ ensurePlayerGroups(p);
+ document.querySelector("#round").textContent=roundNo;
+ document.querySelector("#score").textContent=`${p.score}/${POOL_LIMIT}`;
+ document.querySelector("#deckCount").textContent=deck.length;
+
+ let top=discard.at(-1);
+ let op=document.querySelector("#openPile");
+ let mine=gameOn&&active()?.id===meId&&!p.out&&!p.dropped;
+ let canPick=mine&&!p.drawn;
+ op.className="pile openCard "+(top?(top.red?"redSuit":""):"emptyPile")+(canPick&&top?" canDraw":"");
+ op.innerHTML=openHTML(top);
+ document.querySelector("#deck").classList.toggle("canDraw",canPick);
+
+ const jb=document.querySelector("#jokerBadge");
+ if(wildCard){
+  const jc=(wildCard.red?"redChip":"");
+  jb.innerHTML=`★ JOKER: <span class="${jc}">${wildRank===1?"A":LABEL[wildRank]}${wildCard.rank?wildCard.symbol:" (सर्व A)"}</span>`;
+ }else{
+  jb.textContent="JOKER "+(wildRank?LABEL[wildRank]:"—");
+ }
+
+ document.querySelector("#opponents").innerHTML=players.filter(x=>x.id!==meId).map(x=>{
+  let isAct=gameOn&&active()?.id===x.id;
+  let meta=x.out?"OUT":x.dropped?(x.dropType||"Dropped"):`${x.score}/${POOL_LIMIT}`;
+  return `<div class="opp ${isAct?"turn":""} ${x.out?"out":""} ${x.dropped?"dropped":""}">
+    <div class="avatar">${x.isBot?"🤖":esc(x.name[0]||"?")}</div>
+    <div style="min-width:0">
+      <div class="oppName">${esc(x.name)}</div>
+      <div class="oppScore">${meta}</div>
+    </div>
+  </div>`;
+ }).join("");
+
+ let rs=p.groups.map(validate),pure=rs.some(x=>x.pure),seq=rs.filter(x=>x.sequence).length;
+ setLife("#life1",pure,"1st Life");
+ setLife("#life2",pure&&seq>=2,"2nd Life");
+ document.querySelector("#handPts").textContent="हातात: "+handPenalty(p)+" pts";
+
+ // Status message
+ const st=document.querySelector("#status");
+ if(!gameOn&&roundSummary){
+  st.textContent=roundSummary.title;
+ }else if(p.out){
+  st.textContent=`तुम्ही ${POOL_LIMIT} गुणांवर OUT झाला आहात.`;
+ }else if(p.dropped){
+  st.textContent=`तुम्ही या राऊंडमधून ${p.dropType||"Drop"} घेतला आहे.`;
+ }else if(mine){
+  if(p.drawn){
+   st.textContent="तुमची पाळी: १ पान टाका (पान उघड्या डेकवर सोडा किंवा टॅप करून 'पान टाका' दाबा)";
+  }else{
+   st.textContent="तुमची पाळी — बंद डेक किंवा उघड्या डेकमधून पान उचला";
+  }
+ }else{
+  st.textContent=`${active()?.name||"—"} खेळत आहे...`;
+ }
+
+ // Turn chime when it becomes my turn
+ if(mine&&!prevMineTurn&&gameOn&&!p.drawn)sfx.turn();
+ prevMineTurn=mine;prevGameOn=gameOn;
+
+ document.querySelector("#discardBtn").disabled=!(mine&&p.drawn&&selected.size===1);
+ document.querySelector("#dropBtn").disabled=!(mine);
+
+ // Highlight DECLARE if 14 cards & selected 1 card gives valid 13-card show
+ let declareReady=false;
+ if(mine&&p.drawn&&selected.size===1){
+  let did=[...selected][0];
+  let remG=p.groups.map(g=>g.filter(c=>c.id!==did)).filter(g=>g.length);
+  declareReady=isValidShow(remG);
+ }
+ document.querySelector("#declareBtn").classList.toggle("readyGlow",declareReady);
+ document.querySelector("#declareZoneBtn").classList.toggle("readyGlow",declareReady);
+
+ let hand=document.querySelector("#hand");hand.innerHTML="";
+ hand.classList.toggle("hasSelection",selected.size>0);
+ p.groups.forEach((g,i)=>{
+  let v=validate(g),el=document.createElement("div");
+  el.className="group "+(v.valid?"good":"bad");el.dataset.g=i;
+  let lbl=v.valid?`✓ ${v.type}`:`• ${v.points} pts`;
+  el.innerHTML=`<div class="glabel" title="निवडलेली पाने या ग्रुपमध्ये हलवा">${lbl}</div>`+g.map(c=>cardHTML(c,p.lastDrawnId)).join("");
+  el.querySelector(".glabel").addEventListener("click",()=>moveSelectedToGroup(i));
+  hand.appendChild(el);
+ });
+ // Drop zone for creating a new group while dragging
+ let nz=document.createElement("div");
+ nz.id="newGroupZone";nz.className="newGroupZone";nz.textContent="+ नवीन\nग्रुप";
+ hand.appendChild(nz);
+
+ fitHand();
+ hand.querySelectorAll(".card").forEach(el=>{
+  if(selected.has(el.dataset.id))el.classList.add("selected");
+  el.addEventListener("pointerdown",startCardPointer);
+ });
+
+ // Render Round Summary Modal if needed
+ renderRoundModal();
+}
+
+function renderRoundModal(){
+ const m=document.querySelector("#roundModal");
+ if(!roundSummary){m.classList.add("hide");return;}
+ m.classList.remove("hide");
+ document.querySelector("#roundModalTitle").textContent=roundSummary.title;
+ document.querySelector("#roundModalSub").textContent=roundSummary.subtitle;
+
+ const sh=document.querySelector("#roundShowHand");
+ if(roundSummary.winnerGroups&&roundSummary.winnerGroups.length){
+  sh.classList.remove("hide");
+  sh.innerHTML=roundSummary.winnerGroups.map(g=>`<div class="miniGroup">${g.map(c=>`<span class="miniCard ${c.red?"redSuit":""} ${isJ(c)?"isJ":""}">${esc(c.label+c.symbol)}</span>`).join("")}</div>`).join("");
+ }else{
+  sh.classList.add("hide");sh.innerHTML="";
+ }
+
+ document.querySelector("#roundScoreBody").innerHTML=roundSummary.rows.map(r=>{
+  let badge="";
+  if(r.out)badge=`<span class="badge out">OUT</span>`;
+  else if(r.id===roundSummary.winnerId)badge=`<span class="badge win">Winner</span>`;
+  else if(r.dropped)badge=`<span class="badge drop">${esc(r.dropType||"Drop")}</span>`;
+  else badge=`<span class="badge" style="background:#133829;color:#bfe8d3">Playing</span>`;
+  return `<tr><td>${r.isBot?"🤖 ":""}${esc(r.name)}</td><td>${badge}</td><td>${r.delta?"+"+r.delta:"0"}</td><td><b>${r.score}</b>/${POOL_LIMIT}</td></tr>`;
+ }).join("");
+
+ const act=document.querySelector("#roundModalActions");
+ if(roundSummary.isGameOver){
+  if(isHost){
+   act.innerHTML=`<button class="btn ghost" type="button" onclick="exitToLobby()">Lobby</button><button class="btn gold" type="button" onclick="startGame()">पुन्हा नवीन मॅच खेळा</button>`;
+  }else{
+   act.innerHTML=`<button class="btn ghost" type="button" onclick="exitToLobby()">Lobby</button><span style="font-size:11px;color:#9fb2aa">Host नवीन मॅच सुरू करू शकतो</span>`;
+  }
+ }else{
+  if(isHost){
+   act.innerHTML=`<button class="btn gold" type="button" onclick="newRound()">राऊंड ${roundNo} सुरू करा →</button>`;
+  }else{
+   act.innerHTML=`<span style="font-size:12px;color:#ffe08a;font-weight:700">Host राऊंड ${roundNo} सुरू करेल…</span>`;
+  }
+ }
+}
+
+function fitHand(){
+ let groups=document.querySelectorAll("#hand .group"),count=[...groups].reduce((n,g)=>n+g.querySelectorAll(".card").length,0);
+ if(!count)return;
+ let available=Math.max(0,document.querySelector(".handViewport").clientWidth-12),gap=10;
+ let landscape=matchMedia("(orientation:landscape) and (min-width:560px)").matches;
+ if(landscape)gap=Math.max(12,Math.min(26,Math.floor(innerWidth*.02)));
+ let compact=landscape&&innerHeight<=400;
+ let width=landscape?Math.min(130,Math.max(compact?44:54,Math.floor(innerHeight*(compact?.18:.19)))):56;
+ const minWidth=landscape?(compact?44:54):48,minStep=landscape?Math.max(28,Math.ceil((compact?20:Math.min(38,Math.max(20,innerHeight*.05)))*1.2+7)):28;
+ while(width>minWidth&&groups.length*width+(count-groups.length)*minStep+(groups.length-1)*gap>available)width--;
+ let step=count>groups.length?Math.max(minStep,Math.min(width-8,Math.floor((available-groups.length*width-(groups.length-1)*gap)/(count-groups.length)))):width;
+ let total=groups.length*width+(count-groups.length)*step+(groups.length-1)*gap+12;
+ let hand=document.querySelector("#hand");
+ hand.style.setProperty("--cardW",width+"px");
+ hand.style.setProperty("--cardH",Math.round(width*1.42)+"px");
+ hand.style.setProperty("--step",step+"px");
+ hand.style.setProperty("--groupGap",gap+"px");
+ hand.style.setProperty("--handWidth",total+"px");
+}
+addEventListener("resize",fitHand);
+
+function moveSelectedToGroup(targetIdx){
+ if(selected.size<1)return;
+ let p=me();if(!p||!p.groups[targetIdx])return;
+ let targetGroup=p.groups[targetIdx];
+ let ids=new Set(selected),moved=[];
+ p.groups=p.groups.map((g,idx)=>{
+  if(idx===targetIdx)return g;
+  let keep=[];
+  g.forEach(c=>(ids.has(c.id)?moved:keep).push(c));
+  return keep;
+ });
+ if(!moved.length)return;
+ targetGroup.push(...moved);
+ p.groups=p.groups.filter(g=>g.length);
+ selected.clear();sfx.sort();pushLayout();render();
+}
+function startCardPointer(e){
+ if(e.button!==0||drag)return;
+ let el=e.currentTarget;
+ let rect=el.getBoundingClientRect();
+ drag={id:el.dataset.id,source:el,startX:e.clientX,startY:e.clientY,x:e.clientX,y:e.clientY,w:rect.width||54,h:rect.height||76,pointer:e.pointerId,moved:false,ghost:null,raf:0};
+ el.setPointerCapture(e.pointerId);
+ el.addEventListener("pointermove",moveCardPointer);
+ el.addEventListener("pointerup",endCardPointer,{once:true});
+ el.addEventListener("pointercancel",cancelCardPointer,{once:true});
+}
+function applyDragFrame(){
+ if(!drag||!drag.moved)return;
+ drag.raf=0;
+ const x=drag.x,y=drag.y;
+ const gx=Math.round(x-drag.w*0.5),gy=Math.round(y-drag.h*0.85);
+ drag.ghost.style.transform=`translate3d(${gx}px,${gy}px,0) rotate(-4deg) scale(1.08)`;
+ const vp=document.querySelector("#handViewport");
+ const vr=vp.getBoundingClientRect();
+ if(y>=vr.top-12&&y<=vr.bottom+12){
+  if(x<vr.left+38)vp.scrollLeft-=12;
+  else if(x>vr.right-38)vp.scrollLeft+=12;
+ }
+ const overOpen=overOpenPile(x,y);
+ document.querySelector("#openPile").classList.toggle("dropGlow",overOpen);
+ document.querySelectorAll(".group,.newGroupZone").forEach(g=>g.classList.remove("dragTarget"));
+ if(!overOpen){
+  const elAt=document.elementFromPoint(x,y);
+  elAt?.closest(".group,.newGroupZone")?.classList.add("dragTarget");
+ }
+}
+function moveCardPointer(e){
+ if(!drag||e.pointerId!==drag.pointer)return;
+ drag.x=e.clientX;drag.y=e.clientY;
+ if(!drag.moved&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<7)return;
+ if(!drag.moved){
+  drag.moved=true;vibe(8);
+  drag.ghost=drag.source.cloneNode(true);
+  drag.ghost.classList.add("dragGhost");
+  drag.ghost.style.width=drag.w+"px";drag.ghost.style.height=drag.h+"px";
+  document.body.appendChild(drag.ghost);
+  drag.source.classList.add("dragSource");
+  document.querySelector("#newGroupZone")?.classList.add("active");
+ }
+ e.preventDefault();
+ if(!drag.raf)drag.raf=requestAnimationFrame(applyDragFrame);
+}
+function overOpenPile(x,y){let b=document.querySelector("#openPile").getBoundingClientRect(),pad=26;return x>=b.left-pad&&x<=b.right+pad&&y>=b.top-pad&&y<=b.bottom+pad}
+
+function endCardPointer(e){
+ if(!drag||e.pointerId!==drag.pointer)return;let d=drag;drag=null;
+ if(d.raf)cancelAnimationFrame(d.raf);
+ d.source.removeEventListener("pointermove",moveCardPointer);
+ d.source.classList.remove("dragSource");
+ d.ghost?.remove();
+ document.querySelector("#openPile").classList.remove("dropGlow");
+ document.querySelectorAll(".group,.newGroupZone").forEach(g=>g.classList.remove("dragTarget"));
+ document.querySelector("#newGroupZone")?.classList.remove("active");
+ if(!d.moved){
+  sfx.tap();
+  selected.has(d.id)?selected.delete(d.id):selected.add(d.id);
+  render();return;
+ }
+ if(overOpenPile(e.clientX,e.clientY)){
+  tryDiscard(d.id);
+  return;
+ }
+ let hit=document.elementFromPoint(e.clientX,e.clientY);
+ let nz=hit?.closest("#newGroupZone");
+ let p=me();if(!p)return;
+ let from=p.groups.findIndex(g=>g.some(c=>c.id===d.id));if(from<0)return;
+ let card=p.groups[from].find(c=>c.id===d.id);
+ if(nz){
+  if(p.groups[from].length===1&&from===p.groups.length-1)return;
+  p.groups[from].splice(p.groups[from].indexOf(card),1);
+  p.groups=p.groups.filter(g=>g.length);
+  p.groups.push([card]);
+  selected.clear();sfx.tap();pushLayout();render();return;
+ }
+ let target=hit?.closest(".group");
+ if(!target)return;
+ let to=Number(target.dataset.g),oldIndex=p.groups[from].indexOf(card);
+ let before=hit.closest(".card");
+ let at=before?p.groups[to].findIndex(c=>c.id===before.dataset.id):p.groups[to].length;
+ if(before&&at>=0){
+  let br=before.getBoundingClientRect();
+  if(e.clientX>br.left+br.width/2)at++;
+ }
+ if(at<0)at=p.groups[to].length;
+ if(from===to&&(at===oldIndex||at===oldIndex+1))return;
+ p.groups[from].splice(oldIndex,1);
+ if(from===to&&oldIndex<at)at--;
+ if(at<0)at=0;
+ if(at>p.groups[to].length)at=p.groups[to].length;
+ p.groups[to].splice(at,0,card);
+ p.groups=p.groups.filter(g=>g.length);
+ selected.clear();sfx.tap();pushLayout();render();
+}
+function cancelCardPointer(e){
+ if(!drag||e.pointerId!==drag.pointer)return;
+ if(drag.raf)cancelAnimationFrame(drag.raf);
+ drag.ghost?.remove();drag.source.classList.remove("dragSource");
+ drag.source.removeEventListener("pointermove",moveCardPointer);drag=null;
+ document.querySelector("#openPile").classList.remove("dropGlow");
+ document.querySelectorAll(".group,.newGroupZone").forEach(g=>g.classList.remove("dragTarget"));
+ document.querySelector("#newGroupZone")?.classList.remove("active");
+}
+
+function resetTimer(startVal=30){
+ clearInterval(timerId);
+ timer=startVal;
+ updateTimerUI();
+ timerId=setInterval(()=>{
+  if(!gameOn)return;
+  timer=Math.max(0,timer-1);
+  updateTimerUI();
+  if(timer<=0){
+   clearInterval(timerId);
+   if(isHost)handleTurnTimeout();
+  }
+ },1000);
+}
+function updateTimerUI(){
+ document.querySelector("#timer").textContent=timer;
+ document.querySelector("#timerBox").classList.toggle("urgent",gameOn&&timer<=7);
+}
+function handleTurnTimeout(){
+ let p=active();if(!p||!gameOn)return;
+ if(p.isBot){botTurn();return;}
+ p.timeouts=(p.timeouts||0)+1;
+ if(p.timeouts>=3){
+  // 3rd consecutive timeout -> Auto Drop
+  let pen=(!p.firstTurn&&!p.drawn)?20:40;
+  p.score+=pen;p.roundDelta=pen;p.dropped=true;p.dropType="Auto-Drop";p.drawn=false;p.lastDrawnId=null;p.lastOpenDrawnId=null;
+  if(p.score>=POOL_LIMIT)p.out=true;
+  broadcastToast(`⏱ ${p.name} वेळ संपल्याने Auto-Drop (+${pen} pts)`);
+  checkAfterEliminationOrDrop(`⏱ ${p.name} Auto-Drop (+${pen} pts)`);
+  return;
+ }
+ // 1st/2nd timeout: auto-draw (if needed) and discard highest deadwood
+ if(!p.drawn){
+  let c=drawFromDeck();if(!c)return;
+  addCardToHand(p,c);p.drawn=true;p.firstTurn=true;
+ }
+ let all=p.groups.flat().filter(Boolean);
+ let candidates=all.filter(c=>c.id!==p.lastOpenDrawnId);
+ if(!candidates.length)candidates=all;
+ candidates.sort((a,b)=>(isJ(a)?1:0)-(isJ(b)?1:0)||points(b)-points(a));
+ let dc=removeCard(p,candidates[0].id);
+ if(dc)discard.push(dc);
+ p.drawn=false;p.lastDrawnId=null;p.lastOpenDrawnId=null;
+ broadcastToast(`⏱ ${p.name} चा वेळ संपला — Auto-Play (${p.timeouts}/3)`);
+ nextTurn();render();sync();botMaybe();
+}
+
+// Smart Bot AI
+function botMaybe(){if(isHost&&gameOn&&active()?.isBot)setTimeout(botTurn,650)}
+function evalNearMelds(cards){
+ let bonus=0;
+ for(let i=0;i<cards.length;i++){
+  for(let j=i+1;j<cards.length;j++){
+   let a=cards[i],b=cards[j];
+   if(isJ(a)||isJ(b))continue;
+   if(a.suit===b.suit&&Math.abs(a.rank-b.rank)<=2&&a.rank!==b.rank)bonus+=2;
+   else if(a.rank===b.rank&&a.suit!==b.suit)bonus+=1;
+  }
+ }
+ return bonus;
+}
+function bestBotDiscard(cards,forbiddenId){
+ let best=null;
+ for(let c of cards){
+  if(c.id===forbiddenId)continue;
+  let rem=cards.filter(x=>x.id!==c.id);
+  let g=autoGroups(rem);
+  if(isValidShow(g))return{declare:true,discardId:c.id,groups:g,penalty:0,cost:-999999};
+  let pen=handPenalty({groups:g});
+  let near=evalNearMelds(rem);
+  let cost=pen*1000-near*20-points(c)+(isJ(c)?500000:0);
+  if(!best||cost<best.cost)best={declare:false,discardId:c.id,groups:g,penalty:pen,cost};
+ }
+ return best;
+}
+function botTurn(){
+ if(!isHost||!gameOn||!active()?.isBot)return;
+ let b=active();
+ ensurePlayerGroups(b);
+ if(!b.drawn){
+  let curCards=b.groups.flat();
+  let curPen=handPenalty({groups:autoGroups(curCards)});
+  let top=discard.at(-1);
+  let pickOpen=false;
+  if(top){
+   let sim=bestBotDiscard([...curCards,top],top.id);
+   if(sim&&(sim.declare||sim.penalty<=curPen-4||(isJ(top)&&curPen>0)))pickOpen=true;
+  }
+  let drawnCard=pickOpen?discard.pop():drawFromDeck();
+  if(!drawnCard)return;
+  addCardToHand(b,drawnCard);
+  b.drawn=true;b.firstTurn=true;
+  b.lastOpenDrawnId=pickOpen?drawnCard.id:null;
+  render();sync();
+ }
+ setTimeout(()=>{
+  if(!gameOn||active()?.id!==b.id)return;
+  let all=b.groups.flat().filter(Boolean);
+  if(!all.length){b.drawn=false;nextTurn();render();sync();botMaybe();return;}
+  let choice=bestBotDiscard(all,b.lastOpenDrawnId)||bestBotDiscard(all,null);
+  if(choice?.declare){
+   b.groups=choice.groups;
+   let dc=all.find(x=>x.id===choice.discardId);
+   if(dc)b.groups.push([dc]);
+   resolveDeclare(b,choice.discardId);
+   return;
+  }
+  let dc=removeCard(b,choice.discardId);
+  if(dc)discard.push(dc);
+  b.groups=autoGroups(b.groups.flat());
+  b.drawn=false;b.lastDrawnId=null;b.lastOpenDrawnId=null;
+  nextTurn();render();sync();botMaybe();
+ },650);
+}
+
+// WhatsApp Invite & Copy
+function buildInvitePayload(){
+ const isLocal=location.protocol==="file:"||location.hostname==="localhost"||location.hostname==="127.0.0.1";
+ const baseUrl=isLocal?(PUBLIC_WEB_URL+"/index.html"):location.href.split("?")[0].split("#")[0];
+ const joinUrl=`${baseUrl}?room=${encodeURIComponent(room)}`;
+ const hostLabel=meName||"मित्र";
+ const txt=`🃏 *आपली रमी (151 Pool)* खेळूया!\n${hostLabel} ने तुम्हाला प्रायव्हेट टेबलवर बोलावले आहे.\n🔑 Room Code: *${room}*\n👇 खेळण्यासाठी लिंकवर क्लिक करा:\n${joinUrl}`;
+ return{joinUrl,txt};
+}
+function inviteWhatsApp(){
+ if(!room)return toast("आधी नवीन टेबल तयार करा");
+ const{txt}=buildInvitePayload();
+ navigator.clipboard?.writeText(txt).catch(()=>{});
+ const waUrl="https://wa.me/?text="+encodeURIComponent(txt);
+ const win=window.open(waUrl,"_blank","noopener");
+ if(!win)location.href=waUrl;
+ toast("WhatsApp Invite उघडत आहे!");
+}
+function copyInvite(){
+ if(!room)return toast("आधी नवीन टेबल तयार करा");
+ const{txt}=buildInvitePayload();
+ if(navigator.clipboard?.writeText){
+  navigator.clipboard.writeText(txt).then(()=>toast("Invite लिंक कॉपी झाली!")).catch(()=>toast("कोड: "+room));
+ }else if(navigator.share){
+  navigator.share({text:txt}).catch(()=>{});
+ }else{
+  toast("Room Code: "+room);
+ }
+}
+
+// Modals helpers
+function openConfirm(title,htmlMsg,onOk,okLabel="हो",okStyle="gold"){
+ pendingConfirm=onOk;
+ document.querySelector("#confirmTitle").textContent=title;
+ document.querySelector("#confirmMsg").innerHTML=htmlMsg;
+ const btn=document.querySelector("#confirmOkBtn");
+ btn.textContent=okLabel;
+ btn.className="btn "+okStyle;
+ btn.onclick=()=>{const fn=pendingConfirm;closeConfirm();fn?.();};
+ document.querySelector("#confirmModal").classList.remove("hide");
+}
+function closeConfirm(){pendingConfirm=null;document.querySelector("#confirmModal").classList.add("hide")}
+function openScoreModal(){
+ document.querySelector("#liveScoreBody").innerHTML=players.map(p=>{
+  let st=p.out?`<span class="badge out">OUT</span>`:p.dropped?`<span class="badge drop">${esc(p.dropType||"Drop")}</span>`:`<span class="badge win">Active</span>`;
+  return `<tr><td>${p.isBot?"🤖 ":""}${esc(p.name)}${p.id===meId?" (तुम्ही)":""}</td><td>${st}</td><td><b>${p.score}</b>/${POOL_LIMIT}</td></tr>`;
+ }).join("");
+ document.querySelector("#scoreModal").classList.remove("hide");
+}
+function closeScoreModal(){document.querySelector("#scoreModal").classList.add("hide")}
+function openRulesModal(){document.querySelector("#rulesModal").classList.remove("hide")}
+function closeRulesModal(){document.querySelector("#rulesModal").classList.add("hide")}
+function exitToLobby(){
+ closeScoreModal();
+ document.querySelector("#roundModal").classList.add("hide");
+ cleanupNet();
+ gameOn=false;roundSummary=null;room="";isHost=false;isOffline=false;players=[];
+ document.querySelector("#waiting").classList.add("hide");
+ document.querySelector("#soloBox").classList.remove("hide");
+ document.querySelector("#lobby").classList.remove("hide");
+}
+
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
+</script>
+</body>
+</html>

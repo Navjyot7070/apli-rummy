@@ -4,7 +4,7 @@
   const help = document.querySelector('#installHelp');
   const displayMode = matchMedia('(display-mode: standalone)');
   let installPrompt = null;
-  const installed = () => displayMode.matches || navigator.standalone === true;
+  const installed = () => displayMode.matches || navigator.standalone === true || location.protocol === 'file:';
   const updateDisplay = () => area.classList.toggle('hide', installed());
   updateDisplay();
   displayMode.addEventListener('change', updateDisplay);
