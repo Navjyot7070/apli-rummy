@@ -5,4 +5,4 @@ android/local.properties
 *.keystore
 *.jks
 *.idsig
-.vercel/
+.vercel
